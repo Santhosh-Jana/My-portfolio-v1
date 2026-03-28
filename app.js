@@ -105,10 +105,34 @@ function showProject(index) {
 }
 
 // Contact form
-document.getElementById('contactForm').addEventListener('submit', function(e) {
+document.getElementById('contactForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    alert('Thank you for your message! I will get back to you soon.');
-    this.reset();
+    const feedback = document.getElementById('formFeedback');
+    const btn = this.querySelector('button[type="submit"]');
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    feedback.innerHTML = '';
+
+    try {
+        const res = await fetch('https://formspree.io/f/mkopoygk', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: new FormData(this)
+        });
+
+        if (res.ok) {
+            feedback.innerHTML = '<div class="alert alert-success mt-2">Thank you! Your message has been sent.</div>';
+            this.reset();
+        } else {
+            throw new Error();
+        }
+    } catch {
+        feedback.innerHTML = '<div class="alert alert-danger mt-2">Something went wrong. Please try again.</div>';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+    }
 });
 
 // Scroll animations
